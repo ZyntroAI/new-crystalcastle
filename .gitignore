@@ -49,4 +49,31 @@ dist-ssr
 .env
 .vite
 base44/.app.jsonc
+<details>
+<summary>🔄 Click here to view & copy the full content</summary>
+```gitignore
+# Python
+__pycache__/
+*.pyc# Secrets
 
+.env
+*_config_secret.json
+
+# Logs
+
+*.log
+
+# Backup & Dist
+
+backups/
+dist_packages/
+patches/
+
+# Editor personal cache
+
+.zed/user/
+.vscode/*.local
+
+```
+</details>
+```
