@@ -6,3 +6,19 @@
   "semanticDiff.loadAdditionalContextLines": 20,
   "semanticDiff.hideComments": false
 }
+<details>
+<summary>🔄 Click here to view & copy the full code</summary>
+```json
+{
+"python.defaultInterpreterPath": "python3",
+"python.formatting.provider": "black",
+"editor.tabSize": 4,
+"editor.trimAutoWhitespace": true,
+"files.encoding": "utf8",
+"files.exclude": {
+"**/__pycache__": true,
+"**/.git": true
+}
+}
+```
+</details>
