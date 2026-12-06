@@ -1,33 +1,32 @@
 #!/usr/bin/env python3
 """
 🏰 New CrystalCastle — FastAPI Application
-============================================
-โปรเจกต์: https://github.com/ZyntroAI/new-crystalcastle
-จุดเริ่มต้น API Server — รัน: `uvicorn main:app --reload`
+Repository: https://github.com/ZyntroAI/new-crystalcastle
+Run: uvicorn main:app --reload
 """
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
-import time
 from datetime import datetime
 import os
+import time
 
 __version__ = "0.1.0"
 __author__ = "ZyntroAI"
 
 
 # ==========================================
-# 🔄 Lifespan — จัดการการเริ่มและปิดระบบ
+# 🔄 Lifespan — Startup & Shutdown
 # ==========================================
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """รันเมื่อระบบเริ่มและเมื่อปิดระบบ"""
-    # ✅ Startup — ทำก่อนเริ่มรัน
+    """Run on app startup and shutdown"""
+    # ✅ Startup
     print("🚀 กำลังเริ่มระบบ New CrystalCastle...")
     
-    # ตรวจสอบ/สร้างโฟลเดอร์ที่จำเป็น
+    # Create required directories
     required_dirs = ["logs", "data"]
     for dir_name in required_dirs:
         os.makedirs(dir_name, exist_ok=True)
@@ -35,21 +34,21 @@ async def lifespan(app: FastAPI):
     print(f"✅ ระบบพร้อมใช้งาน — เวอร์ชัน {__version__}")
     yield
     
-    # 🧹 Shutdown — ทำก่อนปิดระบบ
+    # 🧹 Shutdown
     print("👋 กำลังปิดระบบ...")
-    # ปิดการเชื่อมต่อฐานข้อมูล/แคช ที่นี่
+    # Close DB/Redis connections here
     print("✅ ปิดระบบเรียบร้อยแล้ว")
 
 
 # ==========================================
-# � สร้างแอปพลิเคชัน FastAPI
+# 🚀 Create FastAPI App
 # ==========================================
 app = FastAPI(
     title="New CrystalCastle API",
     description="🏰 ระบบบริการหลังบ้านสำหรับ New CrystalCastle",
     version=__version__,
-    docs_url="/docs",          # Swagger UI ที่ /docs
-    redoc_url="/redoc",        # ReDoc ที่ /redoc
+    docs_url="/docs",
+    redoc_url="/redoc",
     lifespan=lifespan,
     contact={
         "name": "ZyntroAI",
@@ -59,11 +58,14 @@ app = FastAPI(
 
 
 # ==========================================
-# 🔒 CORS — การตั้งค่าความปลอดภัย
+# 🔒 CORS Configuration
 # ==========================================
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # TODO: เปลี่ยนเป็นโดเมนจริงเมื่อขึ้น production
+    allow_origins=[
+        "http://localhost:3000",
+        "http://127.0.0.1:3000"
+    ],  # Add your production domain later
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -71,20 +73,20 @@ app.add_middleware(
 
 
 # ==========================================
-# 📊 Middleware — บันทึกเวลาทำงาน
+# 📊 Middleware — Response Headers
 # ==========================================
 @app.middleware("http")
 async def add_process_time_header(request: Request, call_next):
     start_time = time.perf_counter()
     response = await call_next(request)
     process_time = time.perf_counter() - start_time
-    response.headers["X-Process-Time"] = str(process_time)
+    response.headers["X-Process-Time"] = f"{process_time:.4f}"
     response.headers["X-Version"] = __version__
     return response
 
 
 # ==========================================
-# 🛡️ Error Handler — จัดการข้อผิดพลาด
+# 🛡️ Global Error Handler
 # ==========================================
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
@@ -101,11 +103,11 @@ async def global_exception_handler(request: Request, exc: Exception):
 
 
 # ==========================================
-# ✅ Health Check — ตรวจสอบสถานะระบบ
+# ✅ Health Check Endpoints
 # ==========================================
 @app.get("/", tags=["System"])
 async def root():
-    """หน้าแรก — ข้อมูลระบบ"""
+    """Root — API info"""
     return {
         "name": "New CrystalCastle API",
         "version": __version__,
@@ -117,7 +119,7 @@ async def root():
 
 @app.get("/health", tags=["System"])
 async def health_check():
-    """ตรวจสอบความพร้อมของระบบ"""
+    """Health check — app is alive"""
     return {
         "status": "healthy",
         "version": __version__,
@@ -127,17 +129,16 @@ async def health_check():
 
 @app.get("/ready", tags=["System"])
 async def readiness_check():
-    """ตรวจสอบความพร้อมสำหรับ Kubernetes/Docker"""
+    """Readiness probe — Kubernetes/Docker"""
     return {"status": "ready"}
 
 
 # ==========================================
-# 📌 เพิ่ม Endpoint ของคุณที่นี่
+# 📌 Add Your Routers Here
 # ==========================================
-# ตัวอย่าง:
-# from api import users, items
-# app.include_router(users.router, prefix="/api/users", tags=["Users"])
-# app.include_router(items.router, prefix="/api/items", tags=["Items"])
+# from api.v1 import users, items
+# app.include_router(users.router, prefix="/api/v1/users", tags=["Users"])
+# app.include_router(items.router, prefix="/api/v1/items", tags=["Items"])
 
 
 if __name__ == "__main__":
@@ -146,6 +147,6 @@ if __name__ == "__main__":
         "main:app",
         host="0.0.0.0",
         port=8000,
-        reload=True,  # ปิดใน production
+        reload=True,  # Disable in production
         log_level="info"
     )
