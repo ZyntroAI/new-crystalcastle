@@ -325,3 +325,15 @@ gh pr create \
 - [x] ลิงก์ทั้งหมดทำงานได้" \
   --base main \
   --head docs/add-governance-files
+```
+<details>
+<summary>🔄 Click here to view & copy the full content</summary>
+```markdown
+# 🤝 Contributing Guide
+1. Create feature branch using Dev Workflow Toolkit
+2. Write & run UAT test cases
+3. Open Pull Request using PR template
+4. Pass CI smoke test review
+```
+
+</details>
