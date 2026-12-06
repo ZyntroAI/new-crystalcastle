@@ -1,0 +1,20 @@
+<details>
+<summary>🔄 Click here to view & copy the full code</summary>
+```json
+{
+"version": "2.0.0",
+"tasks": [
+{
+"label": "Run Main App Launcher",
+"type": "shell",
+"command": "python3 20261206‑27_Main_App_Launcher_Module.py",
+"problemMatcher": [],
+"group": {
+"kind": "build",
+"isDefault": true
+}
+}
+]
+}
+```
+</details>
