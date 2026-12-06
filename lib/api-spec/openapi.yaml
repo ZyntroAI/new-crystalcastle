@@ -1,0 +1,1172 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: GitHub Actions Automation API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: workflows
+    description: Workflow inventory and automation
+  - name: kb
+    description: KnowledgeHub team knowledge base
+  - name: agents
+    description: AI agent profile management
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /workflows:
+    get:
+      operationId: listWorkflows
+      tags: [workflows]
+      summary: List workflow inventory
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: repo
+          in: query
+          schema:
+            type: string
+        - name: team
+          in: query
+          schema:
+            type: string
+        - name: trigger
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: Workflow list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkflowListResponse"
+
+  /workflows/events:
+    post:
+      operationId: ingestJobFailure
+      tags: [workflows]
+      summary: Receive GitHub Actions job failure event (webhook)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobFailureEvent"
+      responses:
+        "202":
+          description: Event accepted, automation triggered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IngestResponse"
+
+  /workflows/failures:
+    get:
+      operationId: listJobFailures
+      tags: [workflows]
+      summary: List job failure events
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: Job failures
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobFailureListResponse"
+
+  /workflows/runs:
+    get:
+      operationId: listAutomationRuns
+      tags: [workflows]
+      summary: List automation pipeline runs
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: Automation runs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutomationRunListResponse"
+
+  /workflows/runs/{id}:
+    get:
+      operationId: getAutomationRun
+      tags: [workflows]
+      summary: Get a single automation run
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Automation run detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutomationRun"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /workflows/settings:
+    get:
+      operationId: getSettings
+      tags: [workflows]
+      summary: Get notification settings
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationSettings"
+    put:
+      operationId: updateSettings
+      tags: [workflows]
+      summary: Update notification settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationSettingsInput"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationSettings"
+
+  /workflows/settings/test:
+    post:
+      operationId: testNotification
+      tags: [workflows]
+      summary: Send a test notification
+      responses:
+        "200":
+          description: Test result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestNotificationResponse"
+
+  /workflows/stats:
+    get:
+      operationId: getStats
+      tags: [workflows]
+      summary: Dashboard summary statistics
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /workflows/seed:
+    post:
+      operationId: seedInventory
+      tags: [workflows]
+      summary: Seed workflow inventory from built-in dataset
+      responses:
+        "200":
+          description: Seed result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SeedResponse"
+
+  /agents:
+    get:
+      operationId: listAgents
+      tags: [agents]
+      summary: List AI agent profiles
+      responses:
+        "200":
+          description: AI agent profiles
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AgentListResponse"
+    post:
+      operationId: createAgent
+      tags: [agents]
+      summary: Create an AI agent profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AgentInput"
+      responses:
+        "201":
+          description: Created AI agent profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Agent"
+        "400":
+          description: Invalid profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /agents/{id}:
+    patch:
+      operationId: updateAgent
+      tags: [agents]
+      summary: Update an AI agent profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AgentUpdate"
+      responses:
+        "200":
+          description: Updated AI agent profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Agent"
+        "400":
+          description: Invalid profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Profile not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteAgent
+      tags: [agents]
+      summary: Delete an AI agent profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "400":
+          description: Invalid profile ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Profile not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /kb/stats:
+    get:
+      operationId: getKbStats
+      tags: [kb]
+      summary: KnowledgeHub dashboard statistics
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KbStats"
+
+  /kb/articles:
+    get:
+      operationId: listArticles
+      tags: [kb]
+      summary: List / search articles
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: categoryId
+          in: query
+          schema:
+            type: integer
+        - name: tag
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: Article list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ArticleListResponse"
+    post:
+      operationId: createArticle
+      tags: [kb]
+      summary: Create a new article
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ArticleInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Article"
+
+  /kb/articles/{id}:
+    get:
+      operationId: getArticle
+      tags: [kb]
+      summary: Get a single article (increments view count)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Article
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Article"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateArticle
+      tags: [kb]
+      summary: Update an article
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ArticleUpdate"
+      responses:
+        "200":
+          description: Updated article
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Article"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteArticle
+      tags: [kb]
+      summary: Delete an article
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /kb/categories:
+    get:
+      operationId: listCategories
+      tags: [kb]
+      summary: List all categories
+      responses:
+        "200":
+          description: Category list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryListResponse"
+    post:
+      operationId: createCategory
+      tags: [kb]
+      summary: Create a category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+
+  /kb/categories/{id}:
+    get:
+      operationId: getCategory
+      tags: [kb]
+      summary: Get a category with its articles
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Category with articles
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateCategory
+      tags: [kb]
+      summary: Update a category
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryUpdate"
+      responses:
+        "200":
+          description: Updated category
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteCategory
+      tags: [kb]
+      summary: Delete a category
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    WorkflowInventoryItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        repo:
+          type: string
+        workflowName:
+          type: string
+        workflowFile:
+          type: string
+        triggers:
+          type: string
+        schedule:
+          type: string
+        jobs:
+          type: string
+        jobRunners:
+          type: string
+        jobDependencies:
+          type: string
+        concurrencyGroup:
+          type: string
+        timeoutMinutes:
+          type: integer
+        status:
+          type: string
+        lastRunDate:
+          type: string
+        avgDurationMin:
+          type: integer
+        ownerTeam:
+          type: string
+        notes:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - repo
+        - workflowName
+        - workflowFile
+        - triggers
+        - status
+
+    WorkflowListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/WorkflowInventoryItem"
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+      required: [data, total, limit, offset]
+
+    JobFailureEvent:
+      type: object
+      properties:
+        repo:
+          type: string
+        workflowName:
+          type: string
+        jobName:
+          type: string
+        branch:
+          type: string
+        runId:
+          type: string
+        runUrl:
+          type: string
+        conclusion:
+          type: string
+        errorMessage:
+          type: string
+        triggeredBy:
+          type: string
+      required: [repo, workflowName, jobName, branch, conclusion]
+
+    IngestResponse:
+      type: object
+      properties:
+        jobFailureId:
+          type: integer
+        automationRunId:
+          type: integer
+        matchedWorkflows:
+          type: integer
+        message:
+          type: string
+      required: [jobFailureId, automationRunId, matchedWorkflows, message]
+
+    JobFailure:
+      type: object
+      properties:
+        id:
+          type: integer
+        repo:
+          type: string
+        workflowName:
+          type: string
+        jobName:
+          type: string
+        branch:
+          type: string
+        runId:
+          type: string
+        runUrl:
+          type: string
+        conclusion:
+          type: string
+        errorMessage:
+          type: string
+        triggeredBy:
+          type: string
+        createdAt:
+          type: string
+      required: [id, repo, workflowName, jobName, branch, conclusion, createdAt]
+
+    JobFailureListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/JobFailure"
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+      required: [data, total, limit, offset]
+
+    PrecommitCheckResult:
+      type: object
+      properties:
+        checkName:
+          type: string
+        status:
+          type: string
+        output:
+          type: string
+        durationMs:
+          type: integer
+      required: [checkName, status, output, durationMs]
+
+    AutomationRun:
+      type: object
+      properties:
+        id:
+          type: integer
+        jobFailureId:
+          type: integer
+        matchedWorkflowIds:
+          type: array
+          items:
+            type: integer
+        matchedWorkflowNames:
+          type: array
+          items:
+            type: string
+        precommitStatus:
+          type: string
+        precommitChecks:
+          type: array
+          items:
+            $ref: "#/components/schemas/PrecommitCheckResult"
+        notificationSent:
+          type: boolean
+        notificationStatus:
+          type: string
+        notificationPayload:
+          type: string
+        summary:
+          type: string
+        createdAt:
+          type: string
+        completedAt:
+          type: ["string", "null"]
+      required:
+        - id
+        - jobFailureId
+        - precommitStatus
+        - notificationSent
+        - createdAt
+
+    AutomationRunListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/AutomationRun"
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+      required: [data, total, limit, offset]
+
+    NotificationSettings:
+      type: object
+      properties:
+        id:
+          type: integer
+        webhookUrl:
+          type: string
+        webhookSecret:
+          type: string
+        notifyOnPass:
+          type: boolean
+        notifyOnFail:
+          type: boolean
+        minMatchScore:
+          type: number
+        updatedAt:
+          type: string
+      required: [id, notifyOnPass, notifyOnFail, minMatchScore]
+
+    NotificationSettingsInput:
+      type: object
+      properties:
+        webhookUrl:
+          type: string
+        webhookSecret:
+          type: string
+        notifyOnPass:
+          type: boolean
+        notifyOnFail:
+          type: boolean
+        minMatchScore:
+          type: number
+
+    TestNotificationResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        statusCode:
+          type: integer
+      required: [success, message]
+
+    DashboardStats:
+      type: object
+      properties:
+        totalWorkflows:
+          type: integer
+        totalFailures:
+          type: integer
+        totalRuns:
+          type: integer
+        runsToday:
+          type: integer
+        passRate:
+          type: number
+        notificationsSent:
+          type: integer
+        recentFailures:
+          type: array
+          items:
+            $ref: "#/components/schemas/JobFailure"
+        recentRuns:
+          type: array
+          items:
+            $ref: "#/components/schemas/AutomationRun"
+      required:
+        - totalWorkflows
+        - totalFailures
+        - totalRuns
+        - runsToday
+        - passRate
+        - notificationsSent
+        - recentFailures
+        - recentRuns
+
+    SeedResponse:
+      type: object
+      properties:
+        inserted:
+          type: integer
+        message:
+          type: string
+      required: [inserted, message]
+
+    Agent:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        provider:
+          type: string
+        model:
+          type: string
+        description:
+          type: string
+        instructions:
+          type: string
+        capabilities:
+          type: array
+          items:
+            type: string
+        enabled:
+          type: boolean
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - name
+        - provider
+        - model
+        - description
+        - instructions
+        - capabilities
+        - enabled
+        - createdAt
+        - updatedAt
+
+    AgentListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Agent"
+        total:
+          type: integer
+      required: [data, total]
+
+    AgentInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        provider:
+          type: string
+          minLength: 1
+          maxLength: 80
+        model:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+          maxLength: 500
+        instructions:
+          type: string
+          maxLength: 12000
+        capabilities:
+          type: array
+          items:
+            type: string
+            maxLength: 80
+        enabled:
+          type: boolean
+      required: [name, provider, model]
+
+    AgentUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        provider:
+          type: string
+          minLength: 1
+          maxLength: 80
+        model:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+          maxLength: 500
+        instructions:
+          type: string
+          maxLength: 12000
+        capabilities:
+          type: array
+          items:
+            type: string
+            maxLength: 80
+        enabled:
+          type: boolean
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+
+    # ── KnowledgeHub schemas ──────────────────────────────────────────────────
+
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: ["string", "null"]
+        color:
+          type: string
+        icon:
+          type: string
+        articleCount:
+          type: integer
+        createdAt:
+          type: string
+      required: [id, name, slug, color, icon, articleCount, createdAt]
+
+    CategoryInput:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        color:
+          type: string
+        icon:
+          type: string
+      required: [name]
+
+    CategoryUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        color:
+          type: string
+        icon:
+          type: string
+
+    CategoryListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Category"
+        total:
+          type: integer
+      required: [data, total]
+
+    CategoryDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: ["string", "null"]
+        color:
+          type: string
+        icon:
+          type: string
+        articleCount:
+          type: integer
+        createdAt:
+          type: string
+        articles:
+          type: array
+          items:
+            $ref: "#/components/schemas/Article"
+      required: [id, name, slug, color, icon, articleCount, createdAt, articles]
+
+    Article:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+        excerpt:
+          type: ["string", "null"]
+        categoryId:
+          type: ["integer", "null"]
+        categoryName:
+          type: ["string", "null"]
+        categoryColor:
+          type: ["string", "null"]
+        authorName:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        viewCount:
+          type: integer
+        pinned:
+          type: boolean
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, title, content, authorName, tags, viewCount, pinned, createdAt, updatedAt]
+
+    ArticleInput:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        excerpt:
+          type: string
+        categoryId:
+          type: integer
+        authorName:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        pinned:
+          type: boolean
+      required: [title, content, authorName]
+
+    ArticleUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        excerpt:
+          type: string
+        categoryId:
+          type: ["integer", "null"]
+        authorName:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        pinned:
+          type: boolean
+
+    ArticleListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Article"
+        total:
+          type: integer
+        limit:
+          type: integer
+        offset:
+          type: integer
+      required: [data, total, limit, offset]
+
+    KbStats:
+      type: object
+      properties:
+        totalArticles:
+          type: integer
+        totalCategories:
+          type: integer
+        totalViews:
+          type: integer
+        recentArticles:
+          type: array
+          items:
+            $ref: "#/components/schemas/Article"
+        popularArticles:
+          type: array
+          items:
+            $ref: "#/components/schemas/Article"
+        pinnedArticles:
+          type: array
+          items:
+            $ref: "#/components/schemas/Article"
+      required: [totalArticles, totalCategories, totalViews, recentArticles, popularArticles, pinnedArticles]
