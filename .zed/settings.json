@@ -1,0 +1,26 @@
+<details>
+<summary>🔄 Click here to view & copy the full content</summary>
+```json
+{
+"ui_font_size": 16,
+"buffer_font_size": 14,
+"theme": {
+"mode": "system",
+"light": "One Light",
+"dark": "One Dark"
+},
+"languages": {
+"Python": {
+"tab_size": 4,
+"format_on_save": "on"
+},
+"Markdown": {
+"tab_size": 2
+},
+"JSON": {
+"tab_size": 2
+}
+}
+}
+```
+</details>
