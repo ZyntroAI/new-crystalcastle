@@ -1,0 +1,15 @@
+<details>
+<summary>🔄 Click here to view & copy the full code</summary>
+```json
+{
+"recommendations": [
+"ms-python.python",
+"ms-python.vscode-pylance",
+"eamodio.gitlens",
+"editorconfig.editorconfig",
+"davidanson.vscode-markdownlint",
+"humao.rest-client"
+]
+}
+```
+</details>
