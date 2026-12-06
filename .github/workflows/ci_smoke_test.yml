@@ -1,0 +1,14 @@
+<details>
+<summary>🔄 Click here to view & copy the full content</summary>
+```yaml
+name: CI Smoke Test
+on: [pull_request]
+jobs:
+smoke:
+runs-on: ubuntu‑latest
+steps:
+- uses: actions/checkout@v4
+- name: Run simple smoke check
+run: echo "CI workflow triggered successfully!"
+```
+</details>
