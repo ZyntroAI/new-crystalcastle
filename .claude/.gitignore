@@ -1,0 +1,10 @@
+```
+<details>
+<summary>🔄 Click here to view & copy the full content</summary>
+```gitignore
+# Claude local chat cache
+*.claude.cache
+claude_session_*.json
+```
+
+</details>
