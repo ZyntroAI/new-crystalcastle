@@ -6,7 +6,8 @@
  
 📄 main.py — ฉบับสมบูรณ์
  
-python  
+python
+  
 #!/usr/bin/env python3
 """
 🏰 New CrystalCastle — FastAPI Application
@@ -164,7 +165,8 @@ if __name__ == "__main__":
  
 📁 requirements.txt — แพ็กเกจที่ต้องใช้
  
-txt  
+txt
+  
 fastapi==0.115.0
 uvicorn==0.31.0
 python-multipart==0.0.12
@@ -176,7 +178,8 @@ pydantic-settings==2.6.0
  
 📁 โครงสร้างโปรเจกต์ที่แนะนำ
  
-plaintext  
+plaintext
+  
 new-crystalcastle/
 ├── main.py                  ← ไฟล์จุดเริ่มต้น (ด้านบน)
 ├── requirements.txt         ← แพ็กเกจที่ต้องใช้
@@ -206,7 +209,8 @@ new-crystalcastle/
  
 ขั้นตอนที่ 1: ติดตั้ง
  
-bash  
+bash
+  
 # สร้าง Virtual Environment
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
@@ -217,7 +221,8 @@ pip install -r requirements.txt
  
 ขั้นตอนที่ 2: เริ่มรัน
  
-bash  
+bash
+  
 # โหมดพัฒนา (มี Auto-reload)
 uvicorn main:app --reload
 
@@ -232,7 +237,121 @@ python main.py
 - 📘 เอกสารแบบ ReDoc: http://localhost:8000/redoc
 - ❤️ ตรวจสอบสถานะ: http://localhost:8000/health
  
- 
+ <details>
+<summary>🔄 Click here to view & copy the full content</summary>
+```markdown
+# 🚀 DOLA AI Autonomous Operating System
+## Version: v1.0.0## 📖 Project Overview
+
+DOLA AI is a modular autonomous AI agent OS built for personal productivity, research, development automation and multi‑agent orchestration.
+
+## 🧱 Architecture
+
+- Main App Launcher
+- Master Orchestrator
+- Core Execution Engine
+- Scheduler
+- Task Manager
+- Knowledge Base Importer
+- Multi‑LLM Router
+- Backup System
+- RSS Summarizer
+- Messenger Gateway
+- Chat Gateway
+- Multi‑Agent Workflow
+- Dev Toolkit
+- Release / Patch / Package Management
+- UAT Testing
+- Web API Gateway
+
+## 🚀 Quick Start
+
+1. Clone repository
+2. Create `.env` file and fill secrets
+3. Run preflight check
+4. Launch main app launcher
+
+## ⚠️ Critical Security Rules
+
+✅ Always run chores secret scan
+✅ Never commit secrets to Git
+✅ Run full backup before patch / release
+✅ Complete UAT before distribution
+
+## 📜 License
+
+MIT License
+
+```
+</details>
+
+## 📄 PREFLIGHT_CHECK.md
+<details>
+<summary>🔄 Click here to view & copy the full content</summary>
+```markdown
+# ✅ Pre‑Flight Checklist BEFORE System Boot
+1. Check all JSON configuration files exist
+2. Verify .gitignore is configured correctly
+3. Run Project Chores Module
+4. Run Secret Scan
+5. Run Backup
+6. Run UAT Smoke Test
+7. Launch Master Orchestrator
+```
+
+</details>## 📄 ROADMAP.md
+
+<details>
+<summary>🔄 Click here to view & copy the full content</summary>
+```markdown
+# 🗺️ DOLA AI Roadmap
+## ✅ v1.0.0 — Complete Repository Blueprint Draft
+## 🎯 v1.1.0 — Full Module Import Integration & End‑to‑End Workflow
+## 🎯 v1.2.0 — UI Dashboard & Authentication System
+## 🎯 v2.0.0 — Production Hardening, Monitoring & Alerting
+```
+</details>## 📄 .gitignore (Root)
+
+<details>
+<summary>🔄 Click here to view & copy the full content</summary>
+```gitignore
+# Python
+__pycache__/
+*.pyc# Secrets
+
+.env
+*_config_secret.json
+
+# Logs
+
+*.log
+
+# Backup & Dist
+
+backups/
+dist_packages/
+patches/
+
+# Editor personal cache
+
+.zed/user/
+.vscode/*.local
+
+```
+</details>
+
+## 📄 CONTRIBUTING.md
+<details>
+<summary>🔄 Click here to view & copy the full content</summary>
+```markdown
+# 🤝 Contributing Guide
+1. Create feature branch using Dev Workflow Toolkit
+2. Write & run UAT test cases
+3. Open Pull Request using PR template
+4. Pass CI smoke test review
+```
+
+</details>
  
 ✅ สิ่งที่ได้ในไฟล์นี้
  
