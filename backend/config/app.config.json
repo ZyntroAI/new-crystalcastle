@@ -1,0 +1,29 @@
+
+{
+  "application": {
+    "name": "CrystalCastle",
+    "version": "2.0.0",
+    "environment": "development"
+  },
+  "services": {
+    "node": {
+      "enabled": true,
+      "port": 3000
+    },
+    "python": {
+      "enabled": true,
+      "port": 8000
+    }
+  },
+  "features": {
+    "github_integration": true,
+    "supabase_auth": true,
+    "groq_ai": true,
+    "redis_cache": true
+  },
+  "observability": {
+    "structured_logging": true,
+    "health_check": true,
+    "request_id": true
+  }
+}
