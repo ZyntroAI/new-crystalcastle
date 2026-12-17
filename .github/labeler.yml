@@ -1,0 +1,30 @@
+# Dependencies
+"📦 dependencies":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "requirements.txt"
+          - "pyproject.toml"
+          - "package.json"
+          - "package-lock.json"
+          - "yarn.lock"
+
+# Workflow / GitHub Actions
+"🔧 workflow":
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/workflows/**"
+
+# Documentation
+"📖 documentation":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "README.md"
+          - "CONTRIBUTING.md"
+          - "docs/**"
+
+# Bug / Fix
+"🐛 bug":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "**/*.yml"
+          - "**/*.yaml"
