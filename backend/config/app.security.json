@@ -1,0 +1,30 @@
+
+{
+  "security": {
+    "cors": {
+      "allow_credentials": true,
+      "allowed_origins": []
+    },
+    "rate_limit": {
+      "enabled": true,
+      "window_ms": 900000,
+      "max_requests": 100
+    },
+    "webhook": {
+      "signature_algorithm": "sha256",
+      "require_signature": true
+    },
+    "authentication": {
+      "require_authentication": true,
+      "token_expiration_minutes": 10
+    },
+    "headers": {
+      "helmet": true,
+      "no_sniff": true
+    },
+    "production": {
+      "disable_debug_endpoints": true,
+      "hide_stack_traces": true
+    }
+  }
+}
