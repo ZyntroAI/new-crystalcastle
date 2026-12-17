@@ -1,0 +1,40 @@
+
+# Environment / Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+
+# Node.js
+node_modules/
+npm-debug.log*
+coverage/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Build
+dist/
+build/
+
+# Runtime
+*.log
+logs/
+*.pid
+
+# Local databases
+*.db
+*.sqlite3
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
