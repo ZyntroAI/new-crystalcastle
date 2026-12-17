@@ -1,0 +1,27 @@
+{
+  "name": "Crystal Castle Dev Container",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance",
+        "charliermarsh.ruff",
+        "github.vscode-pull-request-github"
+      ]
+    }
+  },
+
+  "postCreateCommand": "pip install -r requirements-dev.txt",
+
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+
+  "repositories": {
+    "ZyntroAI/fastapi-python-boilerplate": {
+      "permissions": "read"
+    }
+  }
+}
