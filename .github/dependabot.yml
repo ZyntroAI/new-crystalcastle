@@ -1,70 +1,108 @@
+
 version: 2
+
 updates:
-  # ------------------------------
+  # ==========================================
   # 1. GitHub Actions
-  # ------------------------------
-  - package-ecosystem: "github-actions"
+  # ==========================================
+  - package-ecosystem: github-actions
     directory: "/"
+
     schedule:
-      interval: "weekly"       # ตรวจทุกสัปดาห์
-      day: "sunday"            # วันอาทิตย์
-      time: "03:00"            # เวลากลางคืน
-      timezone: "Asia/Bangkok" # เวลาไทย
+      interval: weekly
+      day: sunday
+      time: "03:00"
+      timezone: Asia/Bangkok
+
     open-pull-requests-limit: 10
+
     reviewers:
-      - "ZyntroAI/devops"
+      - ZyntroAI/devops
+
     labels:
-      - "dependencies"
-      - "automerge"
+      - dependencies
+      - github-actions
+      - ci-cd
+
     commit-message:
       prefix: "chore(actions)"
-      include: "scope"
+      include: scope
+
     groups:
-      actions:
+      github-actions:
         patterns:
           - "actions/*"
           - "github/*"
+          - "docker/*"
+        update-types:
+          - minor
+          - patch
 
-  # ------------------------------
+  # ==========================================
   # 2. Python / pip
-  # ------------------------------
-  - package-ecosystem: "pip"
+  # ==========================================
+  - package-ecosystem: pip
     directory: "/"
+
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: weekly
+      day: monday
       time: "04:00"
-      timezone: "Asia/Bangkok"
+      timezone: Asia/Bangkok
+
     open-pull-requests-limit: 5
+
+    reviewers:
+      - ZyntroAI/devops
+
     labels:
-      - "dependencies"
-      - "python"
+      - dependencies
+      - python
+      - backend
+
     commit-message:
       prefix: "chore(python)"
-      include: "scope"
-    # ไม่อัปเดตเวอร์ชันหลักที่เปลี่ยนพฤติกรรม
+      include: scope
+
+    groups:
+      python-dependencies:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
     ignore:
       - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
+        update-types:
+          - version-update:semver-major
 
-  # ------------------------------
+  # ==========================================
   # 3. npm / Node.js / React
-  # ------------------------------
-  - package-ecosystem: "npm"
+  # ==========================================
+  - package-ecosystem: npm
     directory: "/"
+
     schedule:
-      interval: "weekly"
-      day: "tuesday"
+      interval: weekly
+      day: tuesday
       time: "04:00"
-      timezone: "Asia/Bangkok"
+      timezone: Asia/Bangkok
+
     open-pull-requests-limit: 5
+
+    reviewers:
+      - ZyntroAI/devops
+
     labels:
-      - "dependencies"
-      - "javascript"
-      - "frontend"
+      - dependencies
+      - javascript
+      - frontend
+
     commit-message:
       prefix: "chore(npm)"
-      include: "scope"
+      include: scope
+
     groups:
       frontend:
         patterns:
@@ -75,39 +113,68 @@ updates:
           - "@vitejs/*"
         exclude-patterns:
           - "eslint*"
+        update-types:
+          - minor
+          - patch
+
+      development-tools:
+        dependency-type: development
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
     ignore:
       - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
+        update-types:
+          - version-update:semver-major
 
-  # ------------------------------
+  # ==========================================
   # 4. Docker
-  # ------------------------------
-  - package-ecosystem: "docker"
+  # ==========================================
+  - package-ecosystem: docker
     directory: "/"
+
     schedule:
-      interval: "monthly"
-      day: "wednesday"
+      interval: monthly
+      day: "1"
       time: "05:00"
-      timezone: "Asia/Bangkok"
+      timezone: Asia/Bangkok
+
     open-pull-requests-limit: 3
+
+    reviewers:
+      - ZyntroAI/devops
+
     labels:
-      - "dependencies"
-      - "docker"
+      - dependencies
+      - docker
+      - infrastructure
+
     commit-message:
       prefix: "chore(docker)"
+      include: scope
 
-  # ------------------------------
-  # 5. GitHub Actions — รวมกลุ่ม
-  # (ถ้าต้องการจัดกลุ่มทั้งหมดเป็น PR เดียว)
-  # ------------------------------
-  # - package-ecosystem: "github-actions"
-  #   directory: "/"
-  #   schedule:
-  #     interval: "weekly"
-  #   groups:
-  #     all-actions:
-  #       patterns: ["*"]
- 
- 
- 
- 
+  # ==========================================
+  # 5. GitHub Actions - Security Updates
+  # ==========================================
+  - package-ecosystem: github-actions
+    directory: "/"
+
+    schedule:
+      interval: weekly
+      day: wednesday
+      time: "05:00"
+      timezone: Asia/Bangkok
+
+    open-pull-requests-limit: 3
+
+    labels:
+      - dependencies
+      - security
+      - github-actions
+
+    commit-message:
+      prefix: "fix(actions)"
+      include: scope
