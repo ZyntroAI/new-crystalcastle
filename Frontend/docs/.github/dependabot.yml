@@ -1,0 +1,102 @@
+
+version: 2
+
+updates:
+  # ==========================================
+  # 1. GitHub Actions
+  # ==========================================
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: sunday
+      time: "03:00"
+      timezone: Asia/Bangkok
+    open-pull-requests-limit: 10
+    reviewers:
+      - ZyntroAI/devops
+    labels:
+      - dependencies
+      - github-actions
+      - ci-cd
+    commit-message:
+      prefix: "chore(actions)"
+      include: scope
+
+  # ==========================================
+  # 2. Python / Backend
+  # ==========================================
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "04:00"
+      timezone: Asia/Bangkok
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - python
+      - backend
+    commit-message:
+      prefix: "chore(python)"
+      include: scope
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
+
+  # ==========================================
+  # 3. npm / Frontend
+  # ==========================================
+  - package-ecosystem: npm
+    directory: "/frontend"
+    schedule:
+      interval: weekly
+      day: tuesday
+      time: "04:00"
+      timezone: Asia/Bangkok
+    open-pull-requests-limit: 5
+    reviewers:
+      - ZyntroAI/devops
+    labels:
+      - dependencies
+      - javascript
+      - frontend
+    commit-message:
+      prefix: "chore(frontend)"
+      include: scope
+    groups:
+      frontend:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react*"
+          - "vite"
+          - "@vitejs/*"
+        update-types:
+          - minor
+          - patch
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
+
+  # ==========================================
+  # 4. Docker
+  # ==========================================
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: monthly
+      day: "1"
+      time: "05:00"
+      timezone: Asia/Bangkok
+    open-pull-requests-limit: 3
+    labels:
+      - dependencies
+      - docker
+      - infrastructure
+    commit-message:
+      prefix: "chore(docker)"
+      include: scope
