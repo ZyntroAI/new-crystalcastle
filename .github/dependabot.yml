@@ -1,110 +1,105 @@
-
 version: 2
+
+# หมายเหตุ: Dependabot schedule.time อ้างอิง UTC เป็นหลัก
+# Asia/Bangkok (UTC+7):
+# - 03:00 BKK = 20:00 UTC (วันก่อนหน้า)
+# - 04:00 BKK = 21:00 UTC (วันก่อนหน้า)
+# - 05:00 BKK = 22:00 UTC (วันก่อนหน้า)
 
 updates:
   # ==========================================
-  # 1. GitHub Actions
+  # 1. GitHub Actions (รวม entry เดียว + แยกกลุ่ม)
   # ==========================================
-  - package-ecosystem: github-actions
+  - package-ecosystem: "github-actions"
     directory: "/"
-
     schedule:
-      interval: weekly
-      day: sunday
-      time: "03:00"
-      timezone: Asia/Bangkok
-
-    open-pull-requests-limit: 10
-
+      interval: "weekly"
+      day: "saturday"
+      time: "20:00" # ~03:00 Asia/Bangkok (Sunday)
+    open-pull-requests-limit: 6
     reviewers:
-      - ZyntroAI/devops
-
+      - "ZyntroAI/devops"
     labels:
-      - dependencies
-      - github-actions
-      - ci-cd
-
+      - "dependencies"
+      - "github-actions"
+      - "ci-cd"
     commit-message:
-      prefix: "chore(actions)"
-      include: scope
-
+      prefix: "chore(deps)"
+      include: "scope"
     groups:
-      github-actions:
+      actions-minor-patch:
         patterns:
-          - "actions/*"
-          - "github/*"
-          - "docker/*"
+          - "*"
         update-types:
-          - minor
-          - patch
+          - "minor"
+          - "patch"
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - "version-update:semver-major"
 
   # ==========================================
   # 2. Python / pip
   # ==========================================
-  - package-ecosystem: pip
+  - package-ecosystem: "pip"
     directory: "/"
-
     schedule:
-      interval: weekly
-      day: monday
-      time: "04:00"
-      timezone: Asia/Bangkok
-
+      interval: "weekly"
+      day: "sunday"
+      time: "21:00" # ~04:00 Asia/Bangkok (Monday)
     open-pull-requests-limit: 5
-
     reviewers:
-      - ZyntroAI/devops
-
+      - "ZyntroAI/devops"
     labels:
-      - dependencies
-      - python
-      - backend
-
+      - "dependencies"
+      - "python"
+      - "backend"
     commit-message:
-      prefix: "chore(python)"
-      include: scope
-
+      prefix: "chore(deps)"
+      include: "scope"
     groups:
-      python-dependencies:
+      python-minor-patch:
         patterns:
           - "*"
         update-types:
-          - minor
-          - patch
-
+          - "minor"
+          - "patch"
+      python-typing-lint:
+        patterns:
+          - "ruff*"
+          - "mypy*"
+          - "pyright*"
+          - "pytest*"
+          - "bandit*"
+        update-types:
+          - "minor"
+          - "patch"
     ignore:
       - dependency-name: "*"
         update-types:
-          - version-update:semver-major
+          - "version-update:semver-major"
 
   # ==========================================
   # 3. npm / Node.js / React
   # ==========================================
-  - package-ecosystem: npm
+  - package-ecosystem: "npm"
     directory: "/"
-
     schedule:
-      interval: weekly
-      day: tuesday
-      time: "04:00"
-      timezone: Asia/Bangkok
-
+      interval: "weekly"
+      day: "monday"
+      time: "21:00" # ~04:00 Asia/Bangkok (Tuesday)
     open-pull-requests-limit: 5
-
     reviewers:
-      - ZyntroAI/devops
-
+      - "ZyntroAI/devops"
     labels:
-      - dependencies
-      - javascript
-      - frontend
-
+      - "dependencies"
+      - "javascript"
+      - "frontend"
     commit-message:
-      prefix: "chore(npm)"
-      include: scope
-
+      prefix: "chore(deps)"
+      include: "scope"
     groups:
-      frontend:
+      react-vite-stack:
         patterns:
           - "react"
           - "react-dom"
@@ -114,67 +109,42 @@ updates:
         exclude-patterns:
           - "eslint*"
         update-types:
-          - minor
-          - patch
-
-      development-tools:
-        dependency-type: development
+          - "minor"
+          - "patch"
+      tooling-dev:
+        dependency-type: "development"
         patterns:
           - "*"
+        exclude-patterns:
+          - "eslint*"
         update-types:
-          - minor
-          - patch
-
+          - "minor"
+          - "patch"
     ignore:
       - dependency-name: "*"
         update-types:
-          - version-update:semver-major
+          - "version-update:semver-major"
 
   # ==========================================
   # 4. Docker
   # ==========================================
-  - package-ecosystem: docker
+  - package-ecosystem: "docker"
     directory: "/"
-
     schedule:
-      interval: monthly
-      day: "1"
-      time: "05:00"
-      timezone: Asia/Bangkok
-
+      interval: "monthly"
+      day: 1
+      time: "22:00" # ~05:00 Asia/Bangkok (วันที่ 1)
     open-pull-requests-limit: 3
-
     reviewers:
-      - ZyntroAI/devops
-
+      - "ZyntroAI/devops"
     labels:
-      - dependencies
-      - docker
-      - infrastructure
-
+      - "dependencies"
+      - "docker"
+      - "infrastructure"
     commit-message:
-      prefix: "chore(docker)"
-      include: scope
-
-  # ==========================================
-  # 5. GitHub Actions - Security Updates
-  # ==========================================
-  - package-ecosystem: github-actions
-    directory: "/"
-
-    schedule:
-      interval: weekly
-      day: wednesday
-      time: "05:00"
-      timezone: Asia/Bangkok
-
-    open-pull-requests-limit: 3
-
-    labels:
-      - dependencies
-      - security
-      - github-actions
-
-    commit-message:
-      prefix: "fix(actions)"
-      include: scope
+      prefix: "chore(deps)"
+      include: "scope"
+    groups:
+      docker-base-images:
+        patterns:
+          - "*"
